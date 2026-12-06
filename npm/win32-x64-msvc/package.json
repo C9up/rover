@@ -1,6 +1,6 @@
 {
   "name": "@c9up/rover-win32-x64-msvc",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "description": "The win32-x64-msvc native engine of @c9up/rover, installed by it as an optional dependency.",
   "os": [
     "win32"
