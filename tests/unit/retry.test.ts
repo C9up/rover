@@ -346,6 +346,57 @@ describe("rover > retry", () => {
 		expect(delay).toBe(2000);
 	});
 
+	it("honours a Retry-After HTTP date, from the current clock (bug 035)", async () => {
+		const { computeBackoffMs } = await import("../../src/retry.js");
+		const config = {
+			maxAttempts: 3,
+			baseDelayMs: 100,
+			factor: 1,
+			maxDelayMs: 10_000,
+		};
+		const throttled = (retryAfter: string) =>
+			new E_MAIL_TRANSPORT_ERROR("provider throttled", {
+				context: {
+					provider: "test",
+					upstreamStatus: "503",
+					providerMessage: "unavailable",
+					retryAfter,
+				},
+			});
+		vi.useFakeTimers();
+		try {
+			vi.setSystemTime(new Date("2026-12-16T14:00:00.000Z"));
+			// IMF-fixdate, then the two obsolete forms RFC 9110 still asks a
+			// recipient to read.
+			for (const date of [
+				"Wed, 16 Dec 2026 14:00:02 GMT",
+				"Wednesday, 16-Dec-26 14:00:02 GMT",
+				"Wed Dec 16 14:00:02 2026",
+			]) {
+				expect(computeBackoffMs(1, config, throttled(date))).toBe(2000);
+			}
+			// Capped like a number of seconds.
+			expect(
+				computeBackoffMs(1, config, throttled("Wed, 16 Dec 2026 15:00:00 GMT")),
+			).toBe(10_000);
+			// Already past: retry at the floor rather than wait.
+			expect(
+				computeBackoffMs(1, config, throttled("Wed, 16 Dec 2026 13:00:00 GMT")),
+			).toBe(50);
+			// Not a date the RFC allows: the normal backoff.
+			for (const invalid of [
+				"soon",
+				"Wed, 16 Dec 2026 14:00:02 +0100",
+				"Wed, 31 Feb 2026 14:00:02 GMT",
+				"2026-12-16T14:00:02Z",
+			]) {
+				expect(computeBackoffMs(1, config, throttled(invalid))).toBe(100);
+			}
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("exponential backoff: factor 2 produces increasing delays clamped to maxDelayMs", async () => {
 		const transport = new ScriptedTransport([
 			providerError(503),

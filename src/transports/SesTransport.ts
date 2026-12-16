@@ -124,7 +124,7 @@ export class SesTransport implements MailTransport {
 			if (retryAfter) ctx.retryAfter = retryAfter;
 			throw new E_MAIL_TRANSPORT_ERROR(`SES returned ${res.status}`, {
 				context: ctx,
-				help: "Inspect `context.upstreamStatus` to decide retry eligibility. `context.retryAfter` (when set) carries the provider's backoff hint in seconds.",
+				help: "Inspect `context.upstreamStatus` to decide retry eligibility. `context.retryAfter` (when set) carries the provider's Retry-After hint: seconds or an HTTP date.",
 			});
 		}
 		// SES XML success shape: <SendEmailResponse><SendEmailResult><MessageId>...

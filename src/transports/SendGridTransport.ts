@@ -226,7 +226,7 @@ function wrapSendGridError(err: unknown): E_MAIL_TRANSPORT_ERROR {
 		`SendGrid returned ${status || "unknown"}`,
 		{
 			context: ctx,
-			help: "Inspect `context.upstreamStatus` (HTTP) or `context.networkCode` (ECONNRESET/etc.) to decide retry eligibility. `context.retryAfter` (when set) carries the provider's backoff hint in seconds.",
+			help: "Inspect `context.upstreamStatus` (HTTP) or `context.networkCode` (ECONNRESET/etc.) to decide retry eligibility. `context.retryAfter` (when set) carries the provider's Retry-After hint: seconds or an HTTP date.",
 		},
 	);
 }

@@ -184,8 +184,8 @@ export interface TransportErrorOptions extends ContextErrorOptions {
  * Added to it, `context` says what is known of the failure: `provider`,
  * `upstreamStatus` (HTTP status or SMTP reply code, `"0"` when none came
  * back), `providerMessage`, `networkCode` (an errno such as `ECONNRESET`),
- * `retryAfter` (seconds) and, once the send gave up, `attempts`. The retry
- * policy reads it.
+ * `retryAfter` (the Retry-After header: seconds or an HTTP date) and, once
+ * the send gave up, `attempts`. The retry policy reads it.
  *
  * Deviation, named: the message is the site's own (`Resend returned 503`,
  * `SMTP failed: …`) rather than the library's fixed "Unable to send email
