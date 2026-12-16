@@ -341,6 +341,8 @@ export class SmtpTransport implements MailTransport {
 	}
 
 	async send(original: MailMessage): Promise<MailSendOutcome> {
+		// Before the line-ending pass, which reads the bodies and the invitation.
+		assertCompiledParts(original);
 		const message = withCanonicalLineEndings(original);
 		if (
 			message.to.length === 0 &&

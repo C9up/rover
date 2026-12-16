@@ -297,16 +297,27 @@ function optionalHeaderText(part: object, key: string, what: string): void {
 
 /**
  * Check the parts of a message that may not have come through the builder (a
- * queue payload, a `sendCompiled()` argument): every attachment and the
+ * queue payload, a `sendCompiled()` argument): every body, attachment and the
  * invitation hold their bytes, and every value that ends up in a part or
  * threading header is free of line breaks.
  *
  * nodemailer reads a content object `{ path }` from disk and fetches
- * `{ href }` or an invitation's `path`/`href`, then mails the bytes. A
- * compiled message is data, possibly from a store someone else can write
- * to, so it may name bytes and never a place to read them from.
+ * `{ href }` or an invitation's `path`/`href`, then mails the bytes; it takes
+ * the same objects for `text`, `html` and `watchHtml`. A compiled message is
+ * data, possibly from a store someone else can write to, so it may name bytes
+ * and never a place to read them from. NAMED DEVIATION: AdonisJS'
+ * `sendCompiled` hands such a message to nodemailer as it is.
  */
 export function assertCompiledParts(message: MailMessage): void {
+	for (const key of ["text", "html", "watchHtml"] as const) {
+		const body: unknown = message[key];
+		if (body !== undefined && typeof body !== "string") {
+			throw invalidPart(
+				`A compiled message carries its body as a string, not a path or a URL (\`${key}\`).`,
+				"Render the body before compiling the message: a compiled message carries the text it sends.",
+			);
+		}
+	}
 	const attachments: unknown = message.attachments;
 	if (!Array.isArray(attachments)) {
 		throw invalidPart("Mail message `attachments` must be an array");

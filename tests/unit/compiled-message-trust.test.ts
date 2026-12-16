@@ -2,7 +2,12 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Mail, type MailMessage, MessageBuilder } from "../../src/index.js";
+import {
+	Mail,
+	type MailMessage,
+	MessageBuilder,
+	SmtpTransport,
+} from "../../src/index.js";
 import { composeMime } from "../../src/mime.js";
 import { MailJobHandler } from "../../src/queue/MailJob.js";
 import { bypassTypeCheck } from "../__helpers__/bypass-type-check.js";
@@ -59,6 +64,12 @@ const hostile: Array<[string, MailMessage]> = [
 			attachments: [{ filename: "x", content: { href: "http://10.0.0.1/" } }],
 		}),
 	],
+	// nodemailer reads a `{ path }` body and fetches an `{ href }` one.
+	["text path", payload({ text: { path: secret } })],
+	["html path", payload({ html: { path: secret } })],
+	["watchHtml path", payload({ watchHtml: { path: secret } })],
+	["html href", payload({ html: { href: "http://169.254.169.254/" } })],
+	["text number", payload({ text: 42 })],
 ];
 
 function logMail(): Mail {
@@ -100,6 +111,21 @@ describe("rover > a compiled message cannot make the worker read a file or a URL
 			await expect(composeMime(message)).rejects.toMatchObject({
 				code: "E_MAIL_INVALID_MESSAGE",
 			});
+		},
+	);
+
+	it.each(hostile)(
+		"the SMTP transport refuses %s even when called directly",
+		async (_label, message) => {
+			const sendMail = vi.fn(async () => ({ messageId: "<x@y>" }));
+			const smtp = new SmtpTransport(
+				{ host: "127.0.0.1", port: 1025 },
+				{ transporter: { sendMail } },
+			);
+			await expect(smtp.send(message)).rejects.toMatchObject({
+				code: "E_MAIL_INVALID_MESSAGE",
+			});
+			expect(sendMail).not.toHaveBeenCalled();
 		},
 	);
 
