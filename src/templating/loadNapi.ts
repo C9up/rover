@@ -20,6 +20,7 @@ import {
 	hasFunctions,
 	loadNativeBinary,
 	muslHint,
+	outdatedNodeFix,
 	supportedTargets,
 } from "../vendor/nativeBinary.js";
 
@@ -95,6 +96,8 @@ function remedy(
 	if (platformPackage === undefined) {
 		return `index.${suffix}.node failed to load. Rebuild it: cd packages/rover && pnpm build:napi`;
 	}
+	const outdatedNode = outdatedNodeFix();
+	if (outdatedNode !== undefined) return outdatedNode;
 	return (
 		`install ${platformPackage} at the exact version of ${PACKAGE_NAME}: it is the optional dependency that carries the ${suffix} binary, ` +
 		"and an install that omits optional dependencies skips it. " +
