@@ -2,7 +2,7 @@
 to: config/mail.ts
 ---
 import { defineConfig, transports } from '@c9up/rover'
-import env from '#start/env'
+import env from '#start/env.js'
 
 export default defineConfig({
   // Has to name one of the mailers below, or the application refuses to boot.

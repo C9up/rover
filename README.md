@@ -28,7 +28,7 @@ In a checkout of this repository, `pnpm build:napi` builds `index.<platform>.nod
 ```ts
 import { Mail } from '@c9up/rover'
 import '@c9up/rover/transports/mailgun' // opt-in side-effect registration
-import env from '#start/env'
+import env from '#start/env.js'
 
 const mail = new Mail({
   default: 'mailgun',
@@ -64,7 +64,7 @@ Providers push delivery events (`delivered`, `bounced`, `failed`) to a URL you c
 ```ts
 import { createMailgunWebhookHandler } from '@c9up/rover/webhooks/mailgun'
 import { Emitter } from '@c9up/ream/events'
-import env from '#start/env'
+import env from '#start/env.js'
 
 const emitter = await app.container.resolve(Emitter)
 
