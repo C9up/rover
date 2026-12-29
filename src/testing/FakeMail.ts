@@ -20,8 +20,7 @@ export interface FakeMailPredicate {
 }
 
 export type FakeMailPredicateArg =
-	| FakeMailPredicate
-	| ((m: MailMessage) => boolean);
+	FakeMailPredicate | ((m: MailMessage) => boolean);
 
 /**
  * Constructor of a `BaseMail` subclass — the `new (...args: never[]) => T`
